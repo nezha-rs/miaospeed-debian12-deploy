@@ -50,7 +50,7 @@ random_hex() {
 
 port_is_free() {
     local port="$1"
-    ! ss -H -ltn | awk -v port="${port}" '$4 ~ (":" port "$") { found = 1 } END { exit found }'
+    ss -H -ltn | awk -v port="${port}" '$4 ~ (":" port "$") { found = 1 } END { exit found }'
 }
 
 random_port() {
