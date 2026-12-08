@@ -10,6 +10,7 @@ readonly STATE_DIR="/var/lib/miaospeed"
 readonly CONFIG_DIR="/etc/miaospeed"
 readonly CONFIG_FILE="${CONFIG_DIR}/miaospeed.env"
 readonly SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
+WORK_DIR=""
 
 log() {
     printf '[miaospeed] %s\n' "$*"
@@ -174,20 +175,20 @@ main() {
 
     install_dependencies
 
-    local port token path arch work_dir
+    local port token path arch
     port="$(random_port)"
     token="$(random_hex)"
     path="$(random_hex)"
     arch="$(detect_arch)"
-    work_dir="$(mktemp -d)"
-    trap 'rm -rf "${work_dir}"' EXIT
+    WORK_DIR="$(mktemp -d)"
+    trap 'rm -rf -- "${WORK_DIR}"' EXIT
 
     log "随机端口：${port}"
     log "随机 token：${token}"
     log "随机 path：${path}"
 
     create_service_user
-    download_binary "${arch}" "${work_dir}"
+    download_binary "${arch}" "${WORK_DIR}"
     write_configuration "${port}" "${token}" "${path}"
     write_service
 
